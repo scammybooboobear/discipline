@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Discipline"/>
+<meta name="theme-color" content="#0b0c10"/>
+<title>Discipline</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b0c10;
+    --surface: #13141a;
+    --border: #1e2026;
+    --gold: #c9a96e;
+    --text: #e8e0d5;
+    --muted: #8a7f72;
+    --dim: #5a5248;
+    --green: #4caf8a;
+    --red: #cf6679;
+    --green-bg: #1e3a2f;
+    --red-bg: #3a1e1e;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Cormorant Garamond', Georgia, serif; overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; align-items: center; padding-bottom: 80px; }
+
+  /* Header */
+  .header { width: 100%; max-width: 480px; padding: 36px 24px 0; text-align: center; }
+  .header-sub { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.3em; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+  .header-title { font-size: 28px; font-weight: 400; color: var(--text); letter-spacing: 0.04em; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin-top: 24px; background: #151619; border-radius: 12px; padding: 4px; width: calc(100% - 48px); max-width: 432px; }
+  .tab { flex: 1; padding: 9px 0; border-radius: 9px; border: none; cursor: pointer; font-size: 11px; font-family: 'Cinzel', serif; letter-spacing: 0.06em; transition: all 0.2s; background: transparent; color: var(--dim); }
+  .tab.active { background: var(--gold); color: var(--bg); font-weight: 600; }
+
+  /* Content */
+  .content { width: 100%; max-width: 480px; padding: 24px 24px 0; }
+
+  /* Streak Ring */
+  .streak-wrap { text-align: center; }
+  .ring-container { position: relative; display: inline-block; margin: 8px 0 24px; }
+  .ring-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .ring-number { font-size: 54px; font-weight: 600; color: var(--gold); line-height: 1; font-family: 'Cinzel', serif; }
+  .ring-unit { font-size: 11px; color: var(--muted); letter-spacing: 0.18em; margin-top: 4px; font-family: 'Cinzel', serif; }
+  .ring-circle-bg { fill: none; stroke: #1e2026; stroke-width: 12; }
+  .ring-circle-fg { fill: none; stroke: var(--gold); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1); transform: rotate(-90deg); transform-origin: 100px 100px; }
+
+  /* Info card */
+  .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 16px; text-align: left; }
+  .info-label { font-family: 'Cinzel', serif; font-size: 10px; color: var(--dim); letter-spacing: 0.18em; margin-bottom: 6px; }
+  .info-value { font-size: 16px; color: var(--text); }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 10px; }
+  .btn { flex: 1; padding: 13px 16px; border-radius: 12px; border: 1px solid; cursor: pointer; font-size: 13px; font-family: 'Cinzel', serif; letter-spacing: 0.04em; transition: opacity 0.15s; }
+  .btn:active { opacity: 0.75; }
+  .btn-urge { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .btn-relapse { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+  .btn-full { width: 100%; flex: none; }
+
+  /* Quote card on streak */
+  .quote-card { margin-top: 20px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; font-style: italic; color: var(--muted); font-size: 15px; line-height: 1.7; border-left: 3px solid var(--gold); }
+
+  /* Log list */
+  .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .log-count { font-size: 13px; color: var(--muted); }
+  .btn-small { padding: 7px 14px; background: transparent; border: 1px solid; border-radius: 8px; font-size: 11px; font-family: 'Cinzel', serif; cursor: pointer; letter-spacing: 0.06em; }
+  .btn-small-green { border-color: var(--green); color: var(--green); }
+  .btn-small-red { border-color: var(--red); color: var(--red); }
+  .log-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-bottom: 10px; }
+  .log-card-header { display: flex; justify-content: space-between; align-items: center; }
+  .log-tag { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.12em; }
+  .log-tag-urge { color: var(--green); }
+  .log-tag-relapse { color: var(--red); }
+  .log-date { font-size: 11px; color: var(--dim); margin: 5px 0 8px; font-family: 'Cinzel', serif; }
+  .log-note { font-size: 14px; color: #c0b8ae; line-height: 1.6; }
+  .btn-delete { background: none; border: none; color: var(--dim); cursor: pointer; font-size: 15px; padding: 0; line-height: 1; }
+  .empty-state { text-align: center; color: #3a3630; margin-top: 64px; font-size: 14px; line-height: 1.8; font-style: italic; }
+
+  /* Quotes list */
+  .quotes-list { display: flex; flex-direction: column; gap: 12px; }
+  .quote-item { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 14px; padding: 18px 20px; font-style: italic; color: #c0b8ae; font-size: 15px; line-height: 1.7; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: flex-end; justify-content: center; z-index: 100; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0; padding: 28px 24px 44px; width: 100%; max-width: 480px; animation: slideUp 0.25s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-title { font-size: 20px; font-weight: 400; margin-bottom: 10px; color: var(--text); }
+  .modal-hint { color: var(--muted); font-size: 13px; margin-bottom: 14px; line-height: 1.6; }
+  textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 13px 14px; font-size: 14px; font-family: 'Cormorant Garamond', serif; resize: none; margin-bottom: 14px; outline: none; }
+  textarea:focus { border-color: var(--gold); }
+
+  /* Safe area */
+  @supports (padding-bottom: env(safe-area-inset-bottom)) {
+    body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  }
+
+  /* Hidden */
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-sub">Daily Discipline</div>
+  <div class="header-title">Reclaim Yourself</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('streak')">Streak</button>
+  <button class="tab" onclick="switchTab('urges')">Urges</button>
+  <button class="tab" onclick="switchTab('relapses')">Relapses</button>
+  <button class="tab" onclick="switchTab('quotes')">Quotes</button>
+</div>
+
+<div class="content">
+
+  <!-- STREAK -->
+  <div id="tab-streak" class="streak-wrap">
+    <div class="ring-container">
+      <svg width="200" height="200">
+        <circle class="ring-circle-bg" cx="100" cy="100" r="85"/>
+        <circle id="ring-fg" class="ring-circle-fg" cx="100" cy="100" r="85"
+          stroke-dasharray="534.07"
+          stroke-dashoffset="534.07"/>
+      </svg>
+      <div class="ring-label">
+        <div class="ring-number" id="streak-num">0</div>
+        <div class="ring-unit">DAYS</div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <div class="info-label">STREAK STARTED</div>
+      <div class="info-value" id="start-date-label">—</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-urge" onclick="openModal('urge')">🛑 Log Urge</button>
+      <button class="btn btn-relapse" onclick="openModal('relapse')">↩ Relapsed</button>
+    </div>
+
+    <div class="quote-card" id="streak-quote"></div>
+  </div>
+
+  <!-- URGES -->
+  <div id="tab-urges" class="hidden">
+    <div class="log-header">
+      <div class="log-count" id="urge-count">0 urges logged</div>
+      <button class="btn-small btn-small-green" onclick="openModal('urge')">+ Log Urge</button>
+    </div>
+    <div id="urge-list"></div>
+  </div>
+
+  <!-- RELAPSES -->
+  <div id="tab-relapses" class="hidden">
+    <div class="log-header">
+      <div class="log-count" id="relapse-count">0 relapses logged</div>
+      <button class="btn-small btn-small-red" onclick="openModal('relapse')">+ Log Relapse</button>
+    </div>
+    <div id="relapse-list"></div>
+  </div>
+
+  <!-- QUOTES -->
+  <div id="tab-quotes" class="hidden">
+    <div class="quotes-list" id="quotes-list"></div>
+  </div>
+
+</div>
+
+<!-- Urge Modal -->
+<div id="modal-urge" class="modal-overlay hidden" onclick="closeModal('urge')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Log an Urge</div>
+    <div class="modal-hint">Writing it out helps. What triggered it? How are you feeling?</div>
+    <textarea id="urge-note" rows="4" placeholder="Optional note..."></textarea>
+    <button class="btn btn-urge btn-full" onclick="logUrge()">✓ Record & Stay Strong</button>
+  </div>
+</div>
+
+<!-- Relapse Modal -->
+<div id="modal-relapse" class="modal-overlay hidden" onclick="closeModal('relapse')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Log a Relapse</div>
+    <div class="modal-hint">No shame. Reflect on what happened — it'll help you do better next time.</div>
+    <textarea id="relapse-note" rows="4" placeholder="What happened? What will you do differently?"></textarea>
+    <button class="btn btn-relapse btn-full" onclick="logRelapse()">↩ Reset & Start Again</button>
+  </div>
+</div>
+
+<script>
+const QUOTES = [
+  "Every moment of resistance is a victory.",
+  "You are not your urges. You are the one who watches them pass.",
+  "Strength is not the absence of temptation — it's choosing better anyway.",
+  "One day at a time. One hour if needed. One minute if that's all you have.",
+  "The man who masters himself is greater than the man who conquers cities.",
+  "Discipline is the bridge between who you are and who you want to be.",
+  "Your future self is watching. Make him proud.",
+  "Urges are like waves — they rise, peak, and fall. You don't have to act.",
+  "Every day clean is a day you chose yourself.",
+  "This too shall pass. Stay still.",
+  "Comfort is the enemy of progress.",
+  "What you resist, you master.",
+];
+
+const KEY = "ql_v2";
+
+function load() {
+  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) return d; } catch {}
+  return { startDate: new Date().toISOString(), relapses: [], urges: [] };
+}
+function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} }
+
+let data = load();
+
+function getDays(dateStr) {
+  return Math.floor((Date.now() - new Date(dateStr)) / 86400000);
+}
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+function fmtDateTime(iso) {
+  return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+// Render streak ring
+function renderStreak() {
+  const days = getDays(data.startDate);
+  document.getElementById("streak-num").textContent = days;
+  document.getElementById("start-date-label").textContent = fmtDate(data.startDate);
+  const circ = 2 * Math.PI * 85;
+  const progress = Math.min(days / 90, 1);
+  const offset = circ * (1 - progress);
+  document.getElementById("ring-fg").setAttribute("stroke-dashoffset", offset.toFixed(2));
+  const qi = days % QUOTES.length;
+  document.getElementById("streak-quote").textContent = `"${QUOTES[qi]}"`;
+}
+
+// Render urges
+function renderUrges() {
+  const count = data.urges.length;
+  document.getElementById("urge-count").textContent = `${count} urge${count !== 1 ? "s" : ""} logged`;
+  const list = document.getElementById("urge-list");
+  if (count === 0) {
+    list.innerHTML = `<div class="empty-state">No urges logged yet.<br>When one hits, record it here.</div>`;
+    return;
+  }
+  list.innerHTML = data.urges.map(u => `
+    <div class="log-card">
+      <div class="log-card-header">
+        <span class="log-tag log-tag-urge">URGE RESISTED</span>
+        <button class="btn-delete" onclick="deleteUrge(${u.id})">✕</button>
+      </div>
+      <div class="log-date">${fmtDateTime(u.date)}</div>
+      ${u.note ? `<div class="log-note">${escHtml(u.note)}</div>` : ""}
+    </div>
+  `).join("");
+}
+
+// Render relapses
+function renderRelapses() {
+  const count = data.relapses.length;
+  document.getElementById("relapse-count").textContent = `${count} relapse${count !== 1 ? "s" : ""} logged`;
+  const list = document.getElementById("relapse-list");
+  if (count === 0) {
+    list.innerHTML = `<div class="empty-state">No relapses.<br>Keep it that way.</div>`;
+    return;
+  }
+  list.innerHTML = data.relapses.map(r => `
+    <div class="log-card">
+      <div class="log-card-header">
+        <span class="log-tag log-tag-relapse">RELAPSE</span>
+        <button class="btn-delete" onclick="deleteRelapse(${r.id})">✕</button>
+      </div>
+      <div class="log-date">${fmtDateTime(r.date)}</div>
+      ${r.note ? `<div class="log-note">${escHtml(r.note)}</div>` : ""}
+    </div>
+  `).join("");
+}
+
+// Render quotes
+function renderQuotes() {
+  document.getElementById("quotes-list").innerHTML = QUOTES.map(q =>
+    `<div class="quote-item">"${q}"</div>`
+  ).join("");
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function renderAll() {
+  renderStreak();
+  renderUrges();
+  renderRelapses();
+  renderQuotes();
+}
+
+// Tabs
+let currentTab = "streak";
+function switchTab(tab) {
+  document.getElementById(`tab-${currentTab}`).classList.add("hidden");
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  currentTab = tab;
+  document.getElementById(`tab-${tab}`).classList.remove("hidden");
+  event.target.classList.add("active");
+}
+
+// Modals
+function openModal(type) {
+  document.getElementById(`modal-${type}`).classList.remove("hidden");
+}
+function closeModal(type) {
+  document.getElementById(`modal-${type}`).classList.add("hidden");
+  document.getElementById(`${type}-note`).value = "";
+}
+
+function logUrge() {
+  const note = document.getElementById("urge-note").value.trim();
+  data.urges.unshift({ id: Date.now(), date: new Date().toISOString(), note });
+  save(data);
+  closeModal("urge");
+  renderAll();
+}
+
+function logRelapse() {
+  const note = document.getElementById("relapse-note").value.trim();
+  data.relapses.unshift({ id: Date.now(), date: new Date().toISOString(), note });
+  data.startDate = new Date().toISOString();
+  save(data);
+  closeModal("relapse");
+  renderAll();
+}
+
+function deleteUrge(id) {
+  data.urges = data.urges.filter(u => u.id !== id);
+  save(data);
+  renderUrges();
+}
+
+function deleteRelapse(id) {
+  data.relapses = data.relapses.filter(r => r.id !== id);
+  save(data);
+  renderRelapses();
+}
+
+// Real-time streak update every minute
+setInterval(() => { renderStreak(); }, 60000);
+
+renderAll();
+</script>
+</body>
+</html>
